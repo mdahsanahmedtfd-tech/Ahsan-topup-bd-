@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">AHSAN TOPUP BD</string>
+    <string name="brand_title">AHSAN TOPUP BD</string>
+    <string name="brand_tagline_bn">কম দামে ভালো সার্ভিস</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_add_money">Add Money</string>
+    <string name="nav_orders">My Orders</string>
+    <string name="nav_codes">My Codes</string>
+    <string name="nav_profile">Profile</string>
+    <string name="login_button">Login</string>
+    <string name="sign_in_button">Sign in</string>
+    <string name="create_account_button">Create account</string>
+    <string name="sign_out_button">Sign Out</string>
+    <string name="notice_banner_default">এখানে ২৪ ঘন্টাই টপআপ চালু থাকে। ১০ সেকেন্ডে অটো ডেলিভারি সিস্টেম। যে কোনো সমস্যার মেসেঞ্জারে যোগাযোগ করুন</string>
+    <string name="copy_number">Copy</string>
+    <string name="number_copied_message">নম্বর কপি করা হয়েছে</string>
+    <string name="cancel_order_button">Cancel Order</string>
+    <string name="maintenance_banner">সাইট সাময়িকভাবে মেইনটেনেন্স মোডে আছে। পূর্বের অর্ডারগুলো প্রসেস করা হচ্ছে।</string>
+</resources>

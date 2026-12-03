@@ -1,0 +1,6 @@
+{
+  "name": "AHSAN TOPUP BD",
+  "description": "Free Fire UID diamond top-up, membership, weekly lite, level-up pass, and Indonesia server top-up store by AHSAN TOPUP BD.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

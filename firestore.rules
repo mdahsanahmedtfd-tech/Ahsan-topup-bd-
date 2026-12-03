@@ -1,0 +1,261 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email_verified == true &&
+         request.auth.token.email == 'admintopupbd.com@gmail.com')
+      );
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+             data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+             data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'email', 'walletBalanceBdt', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'walletBalanceBdt', 'defaultPlayerUid', 'createdAt', 'updatedAt']) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() <= 150 &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.walletBalanceBdt is int && data.walletBalanceBdt >= 0 && data.walletBalanceBdt <= 10000000 &&
+             (!('defaultPlayerUid' in data) || (data.defaultPlayerUid is string && data.defaultPlayerUid.size() <= 20)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['title', 'bannerLabel', 'subtitleTag', 'deliveryBadge', 'serverType', 'active', 'sortOrder', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['title', 'bannerLabel', 'subtitleTag', 'deliveryBadge', 'serverType', 'imageUrl', 'active', 'sortOrder', 'createdAt', 'updatedAt']) &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.bannerLabel is string && data.bannerLabel.size() >= 1 && data.bannerLabel.size() <= 40 &&
+             data.subtitleTag is string && data.subtitleTag.size() >= 1 && data.subtitleTag.size() <= 40 &&
+             data.deliveryBadge is string && data.deliveryBadge.size() >= 1 && data.deliveryBadge.size() <= 40 &&
+             data.serverType in ['BANGLADESH', 'INDONESIA', 'GLOBAL'] &&
+             (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 1000)) &&
+             data.active is bool &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPackage(data) {
+      return data.keys().hasAll(['title', 'category', 'diamondsCount', 'priceBdt', 'active', 'sortOrder', 'description', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['title', 'category', 'diamondsCount', 'bonusLabel', 'priceBdt', 'active', 'sortOrder', 'description', 'createdAt', 'updatedAt']) &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 64 && data.category.matches('^[a-zA-Z0-9_\\-]+$') &&
+             data.diamondsCount is int && data.diamondsCount >= 0 && data.diamondsCount <= 1000000 &&
+             (!('bonusLabel' in data) || (data.bonusLabel is string && data.bonusLabel.size() <= 40)) &&
+             data.priceBdt is int && data.priceBdt >= 1 && data.priceBdt <= 500000 &&
+             data.active is bool &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+             data.description is string && data.description.size() <= 300 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidNotice(data) {
+      return data.keys().hasAll(['title', 'message', 'tag', 'active', 'sortOrder', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['title', 'message', 'tag', 'active', 'sortOrder', 'createdAt', 'updatedAt']) &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+             data.message is string && data.message.size() >= 2 && data.message.size() <= 500 &&
+             data.tag in ['OFFER', 'NOTICE', 'URGENT'] &&
+             data.active is bool &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll(['bkashNumber', 'bkashEnabled', 'rocketNumber', 'rocketEnabled', 'nagadNumber', 'nagadEnabled', 'supportWhatsapp', 'supportEmail', 'storeNotice', 'maintenanceMode', 'updatedAt']) &&
+             data.keys().hasOnly(['bkashNumber', 'bkashEnabled', 'rocketNumber', 'rocketEnabled', 'nagadNumber', 'nagadEnabled', 'supportWhatsapp', 'supportEmail', 'storeNotice', 'maintenanceMode', 'storeName', 'taglineBn', 'logoUrl', 'heroBannerUrl', 'updatedAt']) &&
+             data.bkashNumber is string && data.bkashNumber.size() <= 24 &&
+             data.bkashEnabled is bool &&
+             data.rocketNumber is string && data.rocketNumber.size() <= 24 &&
+             data.rocketEnabled is bool &&
+             data.nagadNumber is string && data.nagadNumber.size() <= 24 &&
+             data.nagadEnabled is bool &&
+             data.supportWhatsapp is string && data.supportWhatsapp.size() <= 30 &&
+             data.supportEmail is string && data.supportEmail.size() <= 150 &&
+             data.storeNotice is string && data.storeNotice.size() <= 400 &&
+             data.maintenanceMode is bool &&
+             (!('storeName' in data) || (data.storeName is string && data.storeName.size() <= 60)) &&
+             (!('taglineBn' in data) || (data.taglineBn is string && data.taglineBn.size() <= 80)) &&
+             (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 1000)) &&
+             (!('heroBannerUrl' in data) || (data.heroBannerUrl is string && data.heroBannerUrl.size() <= 1000)) &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['userId', 'userName', 'userEmail', 'packageId', 'packageTitle', 'priceBdt', 'playerUid', 'paymentMethod', 'senderNumber', 'transactionId', 'status', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'userName', 'userEmail', 'packageId', 'packageTitle', 'priceBdt', 'playerUid', 'paymentMethod', 'senderNumber', 'transactionId', 'status', 'adminNote', 'createdAt', 'updatedAt']) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 80 &&
+             data.userEmail is string && data.userEmail.size() <= 150 &&
+             data.packageId is string && isValidId(data.packageId) &&
+             data.packageTitle is string && data.packageTitle.size() >= 2 && data.packageTitle.size() <= 80 &&
+             data.priceBdt is int && data.priceBdt >= 1 && data.priceBdt <= 500000 &&
+             data.playerUid is string && data.playerUid.matches('^[0-9]{6,16}$') &&
+             data.paymentMethod in ['BKASH', 'ROCKET', 'NAGAD'] &&
+             data.senderNumber is string && data.senderNumber.size() >= 6 && data.senderNumber.size() <= 20 &&
+             data.transactionId is string && data.transactionId.size() >= 4 && data.transactionId.size() <= 40 &&
+             data.status in ['PENDING', 'PROCESSING', 'DELIVERED', 'REJECTED', 'CANCELLED'] &&
+             (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll(['userId', 'userName', 'subject', 'message', 'status', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'userName', 'subject', 'message', 'orderId', 'status', 'adminReply', 'createdAt', 'updatedAt']) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 80 &&
+             data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 120 &&
+             data.message is string && data.message.size() >= 4 && data.message.size() <= 1000 &&
+             (!('orderId' in data) || (data.orderId is string && data.orderId.size() <= 128)) &&
+             data.status in ['OPEN', 'REPLIED', 'CLOSED'] &&
+             (!('adminReply' in data) || (data.adminReply is string && data.adminReply.size() <= 1000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminId) && isValidAdminUser(incoming()) && incoming().uid == adminId;
+      allow update: if isAdmin() && isValidId(adminId) && isValidAdminUser(incoming()) && incoming().uid == existing().uid && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().walletBalanceBdt == 0 &&
+                       isValidUserProfile(incoming());
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         isAdmin() ||
+                         (
+                           request.auth.uid == userId &&
+                           incoming().walletBalanceBdt == existing().walletBalanceBdt &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'defaultPlayerUid', 'updatedAt'])
+                         )
+                       );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isSignedIn() && isValidId(categoryId);
+      allow list: if isSignedIn() && (resource.data.active == true || isAdmin());
+      allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    match /packages/{packageId} {
+      allow get: if isSignedIn() && isValidId(packageId);
+      allow list: if isSignedIn() && (resource.data.active == true || isAdmin());
+      allow create: if isAdmin() && isValidId(packageId) && isValidPackage(incoming());
+      allow update: if isAdmin() && isValidId(packageId) && isValidPackage(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(packageId);
+    }
+
+    match /notices/{noticeId} {
+      allow get: if isSignedIn() && isValidId(noticeId);
+      allow list: if isSignedIn() && (resource.data.active == true || isAdmin());
+      allow create: if isAdmin() && isValidId(noticeId) && isValidNotice(incoming());
+      allow update: if isAdmin() && isValidId(noticeId) && isValidNotice(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(noticeId);
+    }
+
+    match /app_config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId) && (configId == 'store_settings' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(configId) && configId == 'store_settings' && isValidStoreSettings(incoming());
+      allow update: if isAdmin() && isValidId(configId) && configId == 'store_settings' && isValidStoreSettings(incoming());
+      allow delete: if false;
+    }
+
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       isValidOrder(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'PENDING' &&
+                       !('adminNote' in incoming()) &&
+                       exists(/databases/$(database)/documents/packages/$(incoming().packageId)) &&
+                       get(/databases/$(database)/documents/packages/$(incoming().packageId)).data.active == true &&
+                       incoming().priceBdt == get(/databases/$(database)/documents/packages/$(incoming().packageId)).data.priceBdt;
+      allow update: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       isValidOrder(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().packageId == existing().packageId &&
+                       incoming().priceBdt == existing().priceBdt &&
+                       (
+                         isAdmin() ||
+                         (
+                           request.auth.uid == existing().userId &&
+                           existing().status == 'PENDING' &&
+                           incoming().status == 'CANCELLED' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+                         )
+                       );
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    match /support_tickets/{ticketId} {
+      allow get: if isSignedIn() && isValidId(ticketId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+                       isValidId(ticketId) &&
+                       isValidSupportTicket(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       !('adminReply' in incoming());
+      allow update: if isAdmin() &&
+                       isValidId(ticketId) &&
+                       isValidSupportTicket(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(ticketId);
+    }
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator record granting store management privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID of the admin user." },
+        "email": { "type": "string", "description": "Verified email address of the admin." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customer profile and wallet balance isolated per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Customer display name." },
+        "email": { "type": "string", "description": "Customer email address." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL." },
+        "walletBalanceBdt": { "type": "integer", "description": "Wallet balance in BDT; admin-controlled." },
+        "defaultPlayerUid": { "type": "string", "description": "Saved Free Fire Player UID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "email", "walletBalanceBdt", "createdAt", "updatedAt"]
+    },
+    "StoreCategory": {
+      "title": "StoreCategory",
+      "description": "Dynamic top-up category managed by the store owner.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Category display title." },
+        "bannerLabel": { "type": "string", "description": "Bottom badge label on category thumbnail." },
+        "subtitleTag": { "type": "string", "description": "Uppercase tag shown on product page header." },
+        "deliveryBadge": { "type": "string", "description": "Top delivery speed ribbon text." },
+        "serverType": { "type": "string", "enum": ["BANGLADESH", "INDONESIA", "GLOBAL"], "description": "Game server region." },
+        "imageUrl": { "type": "string", "description": "Optional custom HTTPS image URL for category card." },
+        "active": { "type": "boolean", "description": "Whether category is visible to customers." },
+        "sortOrder": { "type": "integer", "description": "Sort priority ascending." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "bannerLabel", "subtitleTag", "deliveryBadge", "serverType", "active", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "TopUpPackage": {
+      "title": "TopUpPackage",
+      "description": "Free Fire top-up package managed by admin and displayed to customers.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Package display title." },
+        "category": {
+          "type": "string",
+          "description": "Package category ID."
+        },
+        "diamondsCount": { "type": "integer", "description": "Number of diamonds included." },
+        "bonusLabel": { "type": "string", "description": "Optional badge or bonus text." },
+        "priceBdt": { "type": "integer", "description": "Price in BDT." },
+        "active": { "type": "boolean", "description": "Whether package is visible to customers." },
+        "sortOrder": { "type": "integer", "description": "Sort priority ascending." },
+        "description": { "type": "string", "description": "Package description." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "category", "diamondsCount", "priceBdt", "active", "sortOrder", "description", "createdAt", "updatedAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Live store notice or offer banner managed by admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Notice headline." },
+        "message": { "type": "string", "description": "Notice details." },
+        "tag": { "type": "string", "enum": ["OFFER", "NOTICE", "URGENT"], "description": "Notice tag." },
+        "active": { "type": "boolean", "description": "Whether notice is active." },
+        "sortOrder": { "type": "integer", "description": "Display order." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "message", "tag", "active", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Payment numbers and support info configured by admin.",
+      "type": "object",
+      "properties": {
+        "bkashNumber": { "type": "string", "description": "Manual bKash receiving number." },
+        "bkashEnabled": { "type": "boolean", "description": "Whether bKash checkout is enabled." },
+        "rocketNumber": { "type": "string", "description": "Manual Rocket receiving number." },
+        "rocketEnabled": { "type": "boolean", "description": "Whether Rocket checkout is enabled." },
+        "nagadNumber": { "type": "string", "description": "Manual Nagad receiving number." },
+        "nagadEnabled": { "type": "boolean", "description": "Whether Nagad checkout is enabled." },
+        "supportWhatsapp": { "type": "string", "description": "Support WhatsApp number." },
+        "supportEmail": { "type": "string", "description": "Support email address." },
+        "storeNotice": { "type": "string", "description": "Banner notice text." },
+        "maintenanceMode": { "type": "boolean", "description": "Maintenance mode toggle." },
+        "storeName": { "type": "string", "description": "Customizable store brand title." },
+        "taglineBn": { "type": "string", "description": "Customizable store tagline." },
+        "logoUrl": { "type": "string", "description": "Optional custom store logo HTTPS URL." },
+        "heroBannerUrl": { "type": "string", "description": "Optional custom hero banner HTTPS URL." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["bkashNumber", "bkashEnabled", "rocketNumber", "rocketEnabled", "nagadNumber", "nagadEnabled", "supportWhatsapp", "supportEmail", "storeNotice", "maintenanceMode", "updatedAt"]
+    },
+    "TopUpOrder": {
+      "title": "TopUpOrder",
+      "description": "Customer top-up order with Free Fire UID and manual payment transaction ID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Customer Firebase Auth UID." },
+        "userName": { "type": "string", "description": "Customer display name." },
+        "userEmail": { "type": "string", "description": "Customer email." },
+        "packageId": { "type": "string", "description": "Referenced TopUpPackage ID." },
+        "packageTitle": { "type": "string", "description": "Snapshot of package title." },
+        "priceBdt": { "type": "integer", "description": "Verified package price in BDT." },
+        "playerUid": { "type": "string", "description": "Customer Free Fire Player UID." },
+        "paymentMethod": { "type": "string", "enum": ["BKASH", "ROCKET", "NAGAD"], "description": "Payment method." },
+        "senderNumber": { "type": "string", "description": "Customer payment sender number." },
+        "transactionId": { "type": "string", "description": "Manual payment TrxID." },
+        "status": { "type": "string", "enum": ["PENDING", "PROCESSING", "DELIVERED", "REJECTED", "CANCELLED"], "description": "Order status." },
+        "adminNote": { "type": "string", "description": "Optional note from administrator." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "userName", "userEmail", "packageId", "packageTitle", "priceBdt", "playerUid", "paymentMethod", "senderNumber", "transactionId", "status", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer support ticket or order issue report.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Customer Firebase Auth UID." },
+        "userName": { "type": "string", "description": "Customer display name." },
+        "subject": { "type": "string", "description": "Ticket subject." },
+        "message": { "type": "string", "description": "Ticket message." },
+        "orderId": { "type": "string", "description": "Optional related order ID." },
+        "status": { "type": "string", "enum": ["OPEN", "REPLIED", "CLOSED"], "description": "Ticket status." },
+        "adminReply": { "type": "string", "description": "Admin response message." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "userName", "subject", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin records."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer profiles and wallet balances."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/StoreCategory" },
+      "description": "Dynamic store categories."
+    },
+    "/packages/{packageId}": {
+      "schema": { "$ref": "#/entities/TopUpPackage" },
+      "description": "Free Fire top-up packages catalog."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Active store notices and promotions."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Store payment numbers and support configuration."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/TopUpOrder" },
+      "description": "Customer top-up orders."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support tickets."
+    }
+  }
+}
